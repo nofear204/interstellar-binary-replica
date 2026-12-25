@@ -1,0 +1,50 @@
+{
+  "info": {
+    "width": 800,
+    "height": 600,
+    "fps": 20,
+    "frames": 133,
+    "duration": 6.65,
+    "particles": 291400,
+    "hdr": true
+  },
+  "html_error": null,
+  "boot_hidden": true,
+  "advances": {
+    "t0": 2.6760500000000023,
+    "t1": 2.7760500000000023,
+    "playing": true
+  },
+  "pause_toggle": {
+    "after_click_playing": false,
+    "after_space_playing": true
+  },
+  "seek": {
+    "t": 3.3,
+    "clock": "03.30 / 06.65"
+  },
+  "sound": {
+    "stateOn": true,
+    "paused": false,
+    "currentTime": 0,
+    "readyState": 4,
+    "duration": 6.687347
+  },
+  "loop_after_click": false,
+  "after_r": {
+    "t": 0,
+    "playing": true
+  },
+  "mobile_overflow": {
+    "sw": 390,
+    "cw": 390,
+    "sh": 844,
+    "ch": 844
+  },
+  "console": [
+    "[warning] [.WebGL-0x4644003d8a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[warning] [.WebGL-0x4644003d8a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[warning] [.WebGL-0x4644003d8a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[warning] [.WebGL-0x4644003d8a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+  ]
+}

@@ -1,0 +1,244 @@
+{
+  "output": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "profile": "High",
+        "codec_type": "video",
+        "width": 800,
+        "height": 600,
+        "pix_fmt": "yuv420p",
+        "r_frame_rate": "20/1",
+        "duration": "6.650000",
+        "nb_frames": "133"
+      },
+      {
+        "codec_name": "aac",
+        "profile": "LC",
+        "codec_type": "audio",
+        "sample_rate": "44100",
+        "channels": 2,
+        "r_frame_rate": "0/0",
+        "duration": "6.687007",
+        "nb_frames": "289"
+      }
+    ],
+    "format": {
+      "duration": "6.687007",
+      "size": "7222396",
+      "bit_rate": "8640512"
+    }
+  },
+  "output_frame1": {
+    "mean_rgb": [
+      27.63,
+      19.94,
+      43.49
+    ],
+    "mean_lum": 23.28,
+    "lum_quantiles": {
+      "5": 2.6,
+      "25": 3.4,
+      "50": 7.1,
+      "75": 25.9,
+      "90": 67.2,
+      "95": 104.0,
+      "99": 173.7,
+      "99.9": 234.8
+    },
+    "centroid": [
+      406.4,
+      353.5
+    ],
+    "axis_rms_major": 236.0,
+    "axis_rms_minor": 130.6,
+    "axis_ratio": 0.553,
+    "corners_srgb": [
+      [
+        2,
+        1,
+        6
+      ],
+      [
+        2,
+        1,
+        6
+      ],
+      [
+        3,
+        2,
+        9
+      ],
+      [
+        3,
+        2,
+        9
+      ]
+    ],
+    "edge_mid_srgb": {
+      "top": [
+        3,
+        2,
+        9
+      ],
+      "bottom": [
+        7,
+        3,
+        16
+      ],
+      "left": [
+        8,
+        3,
+        20
+      ],
+      "right": [
+        6,
+        3,
+        16
+      ]
+    }
+  },
+  "output_temporal": {
+    "adjacent_40_41_mad": 3.84,
+    "adjacent_1_2_mad": 3.88,
+    "vs_frame1_at_40_mad": 7.44,
+    "vs_frame1_at_67_mad": 8.42,
+    "vs_frame1_at_133_mad": 10.69
+  },
+  "output_audio": {
+    "rms_db": -42.11,
+    "peak_db": -18.42,
+    "events_rms_db": {
+      "main_swell": -33.69,
+      "tick_3.9s": -52.34,
+      "tick_4.6s": -71.33,
+      "tick_4.9s": -69.77
+    }
+  },
+  "reference": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "profile": "Constrained Baseline",
+        "codec_type": "video",
+        "width": 800,
+        "height": 600,
+        "pix_fmt": "yuv420p",
+        "r_frame_rate": "20/1",
+        "duration": "6.650000",
+        "nb_frames": "133"
+      },
+      {
+        "codec_name": "aac",
+        "profile": "LC",
+        "codec_type": "audio",
+        "sample_rate": "44100",
+        "channels": 2,
+        "r_frame_rate": "0/0",
+        "duration": "6.687007",
+        "nb_frames": "289"
+      }
+    ],
+    "format": {
+      "duration": "6.687007",
+      "size": "3330085",
+      "bit_rate": "3983946"
+    }
+  },
+  "reference_frame1": {
+    "mean_rgb": [
+      34.51,
+      29.41,
+      46.25
+    ],
+    "mean_lum": 31.71,
+    "lum_quantiles": {
+      "5": 10.0,
+      "25": 10.4,
+      "50": 15.9,
+      "75": 39.7,
+      "90": 74.4,
+      "95": 106.3,
+      "99": 171.8,
+      "99.9": 227.1
+    },
+    "centroid": [
+      406.5,
+      348.8
+    ],
+    "axis_rms_major": 244.4,
+    "axis_rms_minor": 135.3,
+    "axis_ratio": 0.553,
+    "corners_srgb": [
+      [
+        10,
+        10,
+        10
+      ],
+      [
+        10,
+        10,
+        10
+      ],
+      [
+        10,
+        10,
+        10
+      ],
+      [
+        10,
+        10,
+        10
+      ]
+    ],
+    "edge_mid_srgb": {
+      "top": [
+        10,
+        10,
+        10
+      ],
+      "bottom": [
+        14,
+        12,
+        20
+      ],
+      "left": [
+        12,
+        11,
+        16
+      ],
+      "right": [
+        11,
+        10,
+        13
+      ]
+    }
+  },
+  "comparison_frame1": {
+    "ssim_raw_sigma1.5": 0.4346,
+    "ssim_blurred_sigma4": 0.394,
+    "mad": 14.56,
+    "lum_corr_blurred_sigma4": 0.9232
+  },
+  "reference_temporal": {
+    "adjacent_40_41_mad": 3.19,
+    "adjacent_1_2_mad": 3.42,
+    "vs_frame1_at_40_mad": 5.33,
+    "vs_frame1_at_67_mad": 5.71,
+    "vs_frame1_at_133_mad": 6.76
+  },
+  "reference_audio": {
+    "rms_db": -42.04,
+    "peak_db": -17.75,
+    "events_rms_db": {
+      "main_swell": -33.62,
+      "tick_3.9s": -51.55,
+      "tick_4.6s": -71.02,
+      "tick_4.9s": -68.44
+    }
+  }
+}

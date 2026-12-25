@@ -1,0 +1,47 @@
+{
+  "sample_rate": 44100,
+  "duration": 6.68734693877551,
+  "channels": 2,
+  "layout": "dual-mono",
+  "rms_db": -42.097,
+  "peak_db": -18.435,
+  "events": [
+    {
+      "start": 0.16,
+      "end": 1.12,
+      "rms_db": -33.68,
+      "peak_db": -18.43
+    },
+    {
+      "start": 3.88,
+      "end": 4.08,
+      "rms_db": -52.29,
+      "peak_db": -38.03
+    },
+    {
+      "start": 4.54,
+      "end": 4.8,
+      "rms_db": -71.34,
+      "peak_db": -58.34
+    },
+    {
+      "start": 4.85,
+      "end": 5.15,
+      "rms_db": -69.76,
+      "peak_db": -55.81
+    },
+    {
+      "start": 5.3,
+      "end": 5.56,
+      "rms_db": -90.98,
+      "peak_db": -77.55
+    },
+    {
+      "start": 6.04,
+      "end": 6.28,
+      "rms_db": -93.87,
+      "peak_db": -81.4
+    }
+  ],
+  "generator": "render/synth_audio.py (pure synthesis, no samples)"
+}

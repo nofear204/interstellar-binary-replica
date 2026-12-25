@@ -1,0 +1,28 @@
+# Generated WebGL frames (rebuild with ./build.ps1 or render/render_frames.py)
+frames/
+preview_frames/
+
+# User-supplied reference footage: never commit the original clip
+reference/*
+!reference/README.md
+
+# Generated side-by-side video (docs/comparison.jpg stays tracked for the README)
+docs/comparison_side_by_side.mp4
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# Local scratch experiments
+work*/
+*_look*.json
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

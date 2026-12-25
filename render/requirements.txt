@@ -1,0 +1,6 @@
+# Tested with CPython 3.14 on Windows 11 (the scripts also avoid platform-specific paths).
+numpy==2.5.4
+scipy==1.18.1
+Pillow==12.1.1
+playwright==1.64.1
+opencv-python==5.0.0
