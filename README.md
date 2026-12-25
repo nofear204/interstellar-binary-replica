@@ -1,176 +1,253 @@
-# 星际双规 · Interstellar Binary — 程序化视频复刻
+# 星际双规 · Interstellar Binary
 
-用**纯代码**复刻参考短片《星际双规》：一个缓慢旋转的紫蓝色双旋臂粒子星系，配一段很轻的合成音效。画面由 **WebGL2** 实时绘制，声音由 Python 逐采样合成——不使用原片的像素、贴图或音频采样。
+**WebGL2 程序化星系引擎** — 291,400 颗种子星、全屏 HDR 星点渲染、解析式旋臂光照与纯代码合成音效。无外部图片、贴图或音频素材，全部由代码在浏览器中实时生成。
 
-![原片 / 代码复刻关键帧对比](docs/comparison.jpg)
+<p align="center">
+  <img src="docs/preview.jpg" width="760" alt="实时渲染画面：紫蓝色倾斜双旋臂星系、紧凑亮核与散落的锐星" />
+</p>
 
-> 上排：原片（仅供本地核对，不随仓库分发）。下排：本仓库的代码复刻。成片规格 800×600 · 20 fps · 133 帧 · 6.65 s。
+<p align="center"><sub>800 × 600 · 20 fps · 133 帧 · 291,400 颗粒子 · 实时 WebGL2 渲染</sub></p>
 
-## 成片
+| 星点与旋臂细节 | 交互播放器 |
+|:---:|:---:|
+| ![星点、旋臂与团块的近距细节](docs/detail.jpg) | ![交互播放器界面](docs/desktop_ui.png) |
 
-**▶ [output/星际双规_代码复刻.mp4](output/星际双规_代码复刻.mp4)**（约 7.2 MB，H.264 High + AAC LC，已包含在仓库）
+<p align="center"><sub>左：硬核星点、重尾锐星、断续旋臂与星团；右：带时间轴、循环、声音与全屏的交互页面。</sub></p>
 
-- 800×600、20 fps、133 帧，画面 6.65 s；两条 44.1 kHz 同相音轨合成 AAC，总时长 6.687 s。
-- 想看交互版：在项目目录起本地静态服务器，然后打开 `http://127.0.0.1:8080/`（见[在线观看](#交互网页版)）。
-- QA 数据：[docs/qa_report.md](docs/qa_report.md)（机器可读版：[docs/qa_report.json](docs/qa_report.json)）。
-- 从 v1 到 v7 的视觉调参历程：[docs/ITERATIONS.md](docs/ITERATIONS.md)。
+## 项目概览
 
-## 画面里有什么
+星际双规是一套**从数据到像素**的程序化渲染系统：CPU 端按固定种子生成星表，WebGL2 顶点着色器负责差速旋转、闪烁与点精灵尺寸，片元着色器生成硬核星点，另一个全屏 pass 用解析函数叠加核球、星盘、旋臂与光晕，再经过多尺度 bloom、色调映射与合成输出。
 
-- **291,400 颗种子星**（`mulberry32(0x51a7c0de)`），按程序化星表分群：60,000 主臂、20,000 蓬松暗紫 fluff、20,000 内臂亮脊、30,000 星团亮结（170 个紧致团块）、18,000 次级臂、26,000 分叉枝臂、36,000 稀疏臂间尘、16,000 外围场星、48,000 核/核球、12,000 中等亮星、**2,000 颗重尾大锐星**、400 颗随机远星。
-- **明暗对比**：大锐星采用对数正态亮度长尾（最高 5×）、65% 集中在主臂；普通星尘很小、很暗。片元核为 `exp(-d2·12)`（暗尘）/`exp(-d2·18.5)`（锐星），halo 只占 0.070/0.125。核心由 18,000 颗重尾硬颗粒叠成，而不是平滑光团。
-- **旋臂与构图**：`pitch=4.35 rad`，主/次/分叉臂最大半径 410 px，臂宽做 0.34–1.55× 的局部扰动与强断珠，外缘收束淡出；椭圆 `tilt=8.5°`、投影比 0.52。成片 PCA 实测倾角约 10.6°、轴比 **0.553**、主轴 RMS **236×131 px**（原片 244×135）、亮区质心 `(406.4,353.5)`（原片 406.5,348.8）。
-- **持续转动**：所有盘星、核球/核心颗粒、尘与 HAZE 光带一起**逆时针**差速旋转：内圈 4.75°/s → 外圈 1.52°/s（HAZE 同梯度）。旋转拟合（1→67/1→133 帧）：`+2.50° / +5.25°`，原片 `+1.50° / +3.50°`；大锐星闪幅约为普通尘的 1/2，作为可追踪的锚点。
-- **背景与色彩**：深蓝紫—紫罗兰色板，`saturation=1.30`、高光保护蓝平衡 `colorBalance=[1,1,0.84]`、`displayGamma=1.06`、11% S 曲线；暗雾 `sRGB(8,5,14)`、底色 `(4,3,8)`。成片平均 RGB `[27.63,19.94,43.49]`，四角 sRGB `(2,1,6)~(3,2,9)`。
-- **纯合成音效**：0.15–1.12 s 的带通噪声 + 低次谐波 + 指数衰减 glint，之后几枚极轻低频点按；全程无采样，RMS −42.11 dBFS / 峰值 −18.42 dBFS（原片 −42.04 / −17.75）。
+- **实时**：浏览器内逐帧渲染，无预制帧。
+- **确定性**：固定随机种子、固定时间步长、无真实时钟依赖；同一帧号在任何时候都得到同一画面。
+- **轻量**：运行时不请求任何第三方库、字体、图片或 CDN。
+- **可编程**：所有分布、色板、角速度与后期参数集中在两个 ES Module 中，可直接调整或作为实验平台。
+- **可离线**：同一套渲染器暴露 `?capture=1` 抓帧 API，供 Playwright 无头 Chrome 逐帧截图与自动化回归。
 
-### 关键指标（第 1 帧 / 成片解码测量）
+### 技术栈
 
-| 指标 | 原片 | 复刻 |
-|---|---:|---:|
-| 平均 RGB | 34.51, 29.41, 46.25 | 27.63, 19.94, 43.49 |
-| 平均亮度 / 中位数 | 31.71 / 15.9 | 23.28 / 7.1 |
-| 亮度 90 / 99 / 99.9 分位 | 74.4 / 171.8 / 227.1 | 67.2 / 173.7 / 234.8 |
-| 亮区主轴 × 短轴 RMS（px；轴比） | 244.4×135.3（0.553） | 236.0×130.6（0.553） |
-| 亮区质心 | (406.5, 348.8) | (406.4, 353.5) |
-| 第 1 帧亮度 SSIM / 模糊后 SSIM | — | 0.4346 / 0.394 |
-| 低通亮度相关（σ=4） | — | 0.9232 |
-| 相邻帧 1→2 / 40→41 MAD | 3.42 / 3.19 | 3.88 / 3.84 |
-| 第 1→40 / 67 / 133 帧 MAD | 5.33 / 5.71 / 6.76 | 7.44 / 8.42 / 10.69 |
-| 旋转拟合（逆时针为正） | 1→67 +1.50°；1→133 +3.50° | 1→67 +2.50°；1→133 +5.25° |
-| 音轨 RMS / 峰值 | −42.04 / −17.75 dBFS | −42.11 / −18.42 dBFS |
-
-**取舍说明**：v6 按反馈把背景压近黑、把紫色饱和度显著提高，因此平均/中位亮度低于原片；椭圆、质心、轴比、亮度分位（90/99/99.9）仍接近原片。SSIM 从 v5 的 0.580 降至 0.435，是更暗背景、更高对比与更高饱和度的共同结果；低通结构相关仍有 0.923。按最新“转速太慢了”的要求，v7 在 v6 基础上把整盘与 HAZE 再提速 2.2 倍，旋转拟合已略快于原片。
-
-## 快速开始
-
-### 环境
-
-- Windows 10/11 + PowerShell 7（`build.ps1` 与 Python 脚本都在 Windows 上端到端验证过）
-- Python 3.10+（测试环境 CPython 3.14）
-- `ffmpeg`、`ffprobe` 在 `PATH` 中
-- Google Chrome（自动查找 Windows/macOS/Linux 常见路径；也可用 `CHROME_PATH` 指定）。找不到时回退到 Playwright 自带 Chromium：`python -m playwright install chromium`
-
-```powershell
-cd galaxy-code-replica
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r render\requirements.txt
-```
-
-`render/requirements.txt` 固定了测试时依赖版本（numpy / scipy / Pillow / playwright / opencv-python）。
-
-### 提供原片（可选，仅用于 QA 对照和对比素材）
-
-仓库**不包含**原片。把它放在 `reference\星际双规.mp4`，或者：
-
-```powershell
-.\build.ps1 -Reference 'D:\footage\星际双规.mp4'
-# 或者：$env:GALAXY_REFERENCE = 'D:\footage\星际双规.mp4'
-```
-
-`reference/` 下只有本说明会被提交，原片被 `.gitignore` 排除。没有原片也能完整渲染出主成片，只是跳过与原片的对照指标和对比图。
-
-### 一键构建
-
-```powershell
-.\build.ps1
-```
-
-脚本依次：合成音轨 → 无头 Chrome 逐帧截取 133 张 WebGL 画面 → ffmpeg 编码 H.264/AAC → QA → 关键帧对比图/并排视频（有原片时）。生成物：
-
-```text
-audio/soundtrack.wav           纯合成音轨
-frames/f_0001.png … f_0133.png  133 张 WebGL 抓帧（可重建，已 .gitignore）
-output/星际双规_代码复刻.mp4     主成片
-docs/qa_report.md / .json       质量对照（有原片时多出 reference* 字段）
-docs/comparison.jpg            上下排关键帧对照图（README 首图）
-docs/comparison_side_by_side.mp4  1600×600 并排对比片（已 .gitignore）
-```
-
-- 默认所有生成物留在项目内；想把成片/对比图/对比片复制到交付目录：`.\build.ps1 -DeliverablesDir 'D:\deliver'`。
-- 只想重跑一部分：`-SkipAudio`、`-SkipRender`、`-SkipQA`。
-- 只出关键帧预览：`python render\render_frames.py --indices 0,33,66,99,132 --out-dir preview_frames --prefix p_`。
-- 测试参数：`render_frames.py` 支持 `--look look.json` 临时覆盖 `GalaxyRenderer.look`；主要视觉参数在 `src/catalogue.js` 与 `src/galaxy.js` 的 `look` 对象里。
-
-### 交互网页版
-
-浏览器不允许从 `file://` 加载 ES Module，因此在项目目录起静态服务器：
-
-```powershell
-python -m http.server 8080 --bind 127.0.0.1
-# 打开 http://127.0.0.1:8080/
-```
-
-底部控制条：播放/暂停、拖动时间轴、循环、声音、全屏。快捷键：`空格` 播放/暂停、`R` 重播、`M` 开关声音、`F` 全屏、`←/→` 微调 0.05 s、`Home/End` 跳到片头/片尾。页面自检与 UI 截图：`python render\test_player.py`（输出到 `docs/player_test.json`、`docs/desktop_ui.png`、`docs/mobile_ui.png`、`docs/desktop_clean.png`）。
-
-## 工作原理
-
-```text
-src/catalogue.js  种子星表（291,400 颗 → Float32Array）
-        │ WebGL2 点精灵 / 加法混合 / HDR
-        ▼
-src/galaxy.js    顶点着色：差速旋转 + 微颤 + 哈希晶闪
-                片元：收紧的星点核 + 小 halo
-                解析 HAZE：暖核/核球/指数盘/臂光带/小 wisp
-                两级 bloom → filmic → sRGB → 调色/暗雾 → 800×600 Canvas
-        │
-render/render_frames.py  Chrome + SwiftShader WebGL2，逐帧 renderFrame(i) → PNG
-render/synth_audio.py    numpy 纯合成 WAV
-ffmpeg                   133 PNG + WAV → H.264 High + AAC
-render/qa.py             规格/亮度/色彩/轴比/边角/SSIM/MAD/音频
-render/make_comparison.py  关键帧对照图 + 并排视频（需要原片）
-render/test_player.py    交互页自动化与三种 UI 截图
-```
-
-**关键文件**
-
-| 文件 | 作用 |
+| 层 | 技术 |
 |---|---|
-| [src/catalogue.js](src/catalogue.js) | 程序化星表：星数、半径/角度分布、色板、`OMEGA_DEG` 角速度、重尾亮度与锐星分类 |
-| [src/galaxy.js](src/galaxy.js) | WebGL2 渲染器、全部 GLSL、HAZE、合成调色、播放器、capture API、默认 `look` 参数 |
-| [index.html](index.html), [src/style.css](src/style.css) | 交互网页骨架与 HUD 样式 |
-| [render/render_frames.py](render/render_frames.py) | Playwright 驱动 Chrome 逐帧抓图；`CHROME_PATH` 可指定浏览器 |
-| [render/synth_audio.py](render/synth_audio.py) | 纯合成音效（无采样） |
-| [render/qa.py](render/qa.py) | 从最终 MP4 解码测量的技术/像素/音频 QA（有原片时自动对比） |
-| [render/make_comparison.py](render/make_comparison.py) | 对比图与并排视频（`--source` 或 `GALAXY_REFERENCE`） |
-| [render/test_player.py](render/test_player.py) | 交互页冒烟测试、UI 截图 |
-| [build.ps1](build.ps1) | 一键重建脚本 |
-| [docs/ITERATIONS.md](docs/ITERATIONS.md) | v1→v7 迭代史与关键取舍 |
-| [docs/qa_report.md](docs/qa_report.md) | 当前成片的完整 QA 数字 |
+| 图形 | WebGL2 / GLSL ES 3.00 / HDR `RGBA16F` / 加法混合 / 多目标后期 |
+| 运行时 | 原生 ES Modules、WebGL2 Canvas、HTML5 `<audio>`、CSS HUD |
+| 程序化数据 | `mulberry32` 种子 PRNG、截断指数/正态/幂律采样、对数螺线、解析光照 |
+| 音频 | Python + NumPy 波形合成（带通噪声、谐波、多段包络、指数衰减 glint） |
+| 离线工具链 | Python 3.14 · Playwright（Headless Chrome / SwiftShader）· Pillow · SciPy · OpenCV · ffmpeg |
+| 测试与 QA | 自动交互页冒烟测试、逐帧指标、亮区 PCA 几何、SSIM / 帧差统计 |
 
-**可复现性**：固定种子 `0x51a7c0de`；星表由 `mulberry32` 生成；帧时间由 `frameIndex / 20` 决定，不依赖真实时钟；音频由固定事件与包络合成。相同 Python 依赖与 Chrome 环境下，重建得到同一组 133 帧和同一音轨。
+## 技术架构
 
-## 仓库布局
+![技术架构图：种子星表 → GPU 星点 → HAZE 光照 → 后期；实时播放器与离线工具链](docs/architecture.png)
+
+*图：四层渲染管线、实时播放器与离线确定性抓帧工具链。矢量版见 [`docs/architecture.svg`](docs/architecture.svg)。*
+
+### 1 · 数据层：确定性星表（`src/catalogue.js`）
+
+启动时 `buildCatalogue(REF)` 用 `mulberry32(0x51a7c0de)` 在 CPU 上生成一个连续的 `Float32Array`，每颗星 **13 个 float** → 上传为单个静态 VBO（291,400 × 13 × 4 B ≈ **15.2 MB**）。
+
+| 顶点属性 | 分量 | 内容 |
+|---|---|---|
+| `aPos` | `vec2` | 盘面未旋转坐标 `(U, V)` |
+| `aColor` | `vec3` | 线性光颜色（一次星表生成即确定） |
+| `aParams` | `vec4` | 屏幕尺寸、强度、相位、闪烁幅度 |
+| `aExtra` | `vec4` | 漂移角速度、频率、每星种子、种类 |
+
+星表不是均匀撒点，而是 14 个有各自分布的星群，合计 **291,400 颗**：
+
+| 星群 | 数量 | 分布/作用 |
+|---|---:|---|
+| 主旋臂 | 60,000 | 对数螺线 + 局部宽窄 + 断珠 |
+| 蓬松 fluff | 20,000 | 沿臂 1.45–2.50× 宽度的暗紫散尘 |
+| 内臂亮脊 | 20,000 | 核心周围较亮、较紧的旋臂“眼” |
+| 星团亮结 | 30,000 | 170 个紧致高斯团块，集中在臂上 |
+| 次级臂 | 18,000 | 另一组螺距/相位，更短更断续 |
+| 分叉枝臂 | 26,000 | 约 15 段从主臂侧向分出的短枝 |
+| 臂间尘 | 36,000 | 较低强度，填充臂与臂之间 |
+| 外围场星 | 16,000 | 随半径指数衰减，逐渐融入背景 |
+| 紧致核 | 18,000 | 小而硬的重尾亮颗粒 |
+| 宽核球 | 30,000 | 较老、较暗的核球星群 |
+| 核球包层 | 3,000 | 外围低强度核球尘 |
+| 中等亮星 | 12,000 | 对数正态亮度的散落星点 |
+| 大锐星 | 2,000 | 重尾亮度/尺寸，作为高对比锚点 |
+| 随机远星 | 400 | 低密度背景远星 |
+
+**几何**：椭圆投影 `tilt = 8.5°`、轴比 `0.52`，盘心 `(406, 357)`；主臂 `pitch = 4.35 rad`，最大臂半径 410 px。螺旋角 `θ(r) = θ₀ + k·ln(r/r₀) + 多频正弦扰动`。颜色以 sRGB 定义、转为线性光存储；亮星采用对数正态长尾，普通尘保持小尺寸/低亮度，从而得到层次分明的明暗对比。
+
+### 2 · GPU 星点通道（`STAR_VS` / `STAR_FS`）
+
+**顶点着色器**：
+
+- 逐星差速旋转：`θ(t) = θ₀ − ω(r)·t`（屏幕逆时针）。`ω(r)` 从内圈约 **4.75°/s** 平滑降至外圈 **1.52°/s**；内核球/核心颗粒同样随内盘转动，仅少量天球远星固定。这种剪切让旋臂与核球之间产生相对运动。
+- 两种闪烁叠加：双频正弦 twinkle（连续、有层次） + `hash11` 逐帧晶闪（离散、颗粒感）；再叠加低幅亚像素微颤，避免整块图案同步跳动。
+- 星群分类由 `kind` 编码：盘星 / 核球 / 天球远星 / 三类大锐星；大锐星的低闪烁系数使其成为可追踪的视觉锚点。
+- 星等尺寸 `gl_PointSize = size · sizeGain · [抖动因子]`，并映射到 2× 超采样场景缓冲。
+
+**片元着色器**：
+
+```glsl
+float core = mix(exp(-d2 * 12.0), exp(-d2 * 18.5), vStyle);  // 普通尘 / 大锐星
+float halo = exp(-d2 * 4.2) * mix(0.070, 0.125, vStyle);
+float a   = (core + halo) * smoothstep(1.0, 0.78, d2);
+```
+
+柔边被刻意限制：能量集中在很小的核，halo 仅保留少量溢出；大锐星（`vStyle=1`）使用更硬的核与略高的 halo。约 29 万颗星用**一次 `gl.drawArrays(gl.POINTS, …)`** 绘制，以 `ONE/ONE` 加法混合累积到 **1600×1200 RGBA16F** 的 HDR 场景缓冲。若浏览器没有 `EXT_color_buffer_float`，目标会自动退回 `RGBA8`。
+
+### 3 · 解析式光照：HAZE（`HAZE_FS`）
+
+全屏三角形一个 pass，在**盘面椭圆坐标**中逐像素解析求值，而不是加载 HDR 贴图：
+
+- 紧致暖核：短高斯 `exp(−(r_b/σ)²)` + 宽核球：随半径缓慢衰减的宽高斯；核为偏暖白，核球偏紫；
+- 指数星盘：`exp(−r/d)` 叠 `smoothstep` 遮罩，在盘心与中圈之间形成连续的光底；
+- 双主臂：在对数半径 `ln r` 上计算两路相位差，用高斯细带 + 多频 knot 扰动产生柔和的臂光带；带外缘按半径截止；
+- 大半径 wisp 光晕：低幅度、宽幂律衰减，与盘光一起负责星系的整体轮廓；
+- 所有分量在 HDR 空间相加，与 GPU 星点共用同一场景缓冲。HAZE 同样使用差速旋转相位，与粒子旋臂方向一致。
+
+### 4 · 后期合成（`BLOOM_DOWN_FS` / `BLUR_FS` / `COMPOSITE_FS`）
+
+1. **柔焦层**：对 1600×1200 场景做横向 + 纵向可分离高斯模糊，`softMix` 混合回锐利原场景（少量补足亚像素星尘的体积感）。
+2. **两级 bloom**：`bloomThreshold` 提取高光后，200×150 → 400×300 → 200×150 的两组金字塔做多次可分离模糊；400×300 级保留较近的臂光，200×150 级产生宽而淡的外晕。合成时分别以 `bloomAWeight` / `bloomBWeight` 加权。
+3. **filmic 合成**：`1 − exp(−exposure · x)` 肩部压高光；线性 sRGB→显示 sRGB；自动高光保护的蓝通道平衡（只压中低亮区）；`displayGamma`、饱和度、S 曲线与轻微抖动。
+4. **背景雾**：在最终颜色空间之外叠加程序化暗紫雾（椭圆径向衰减 × 多频角向 wisp × 可调不透明度），为近黑背景提供极轻的空间层次，不使用任何噪点贴图。
+
+所有光学/调色参数集中在 `GalaxyRenderer.look`（`src/galaxy.js`），与 `src/catalogue.js` 中的星表生成参数解耦。
+
+## 运行时架构
+
+### 交互播放器
+
+`index.html` + `src/style.css` + `src/galaxy.js` 的 `initPlayer()`：
+
+- 状态：`playing` / `frameIndex` / `time` / `looping` / `soundOn`；`requestAnimationFrame` 驱动时间，所有画面由当前 `t` 重算，不依赖录制帧。
+- 控件：播放/暂停、时间轴拖动、循环、声音、全屏；支持键盘 `Space / R / M / F / ← → / Home / End`、触摸与双击全屏。
+- 音频：`<audio>` 元素加载合成的 WAV，与时间轴状态同步；静音时暂停。
+- 响应式布局与 HUD 自动隐藏；启动加载环；不支持 WebGL2 时给出降级提示。
+- 移动端界面（390×844）与桌面端（1440×900）均通过自动化截图测试。
+
+### 确定性抓帧
+
+`src/galaxy.js` 在 `?capture=1` 模式隐藏 UI，并暴露：
+
+```js
+window.__GALAXY__.renderFrame(i)   // 以 t = i / 20 渲染第 i 帧（0 → 132）
+window.__GALAXY__.toDataURL()      // 取 800×600 PNG dataURL
+window.__GALAXY_INFO__             // { width, height, fps, frames, particles, hdr }
+```
+
+`render/render_frames.py` 启动本地静态服务器，用 **Playwright + Headless Chrome（SwiftShader WebGL2）** 逐帧调用并保存 `frames/f_0001.png … f_0133.png`。整个过程不依赖 GPU 加速或真实时钟，可在 CI/无显卡环境复现。
+
+### 合成音效
+
+`render/synth_audio.py` 用 NumPy 直接生成 44.1 kHz、双声道同相的 6.687 s WAV：
+
+- 带通噪声层：1–9 kHz 快速/慢速两层幅度调制，对应短促的“星尘微光”；
+- 谐波底床：一组非等距低频正弦，形成柔和的低频共振与空间感；
+- 包络与事件：按时间分段的多段 dB 包络 + 若干指数衰减 glint / click，形成主音头与后续极轻的点按；
+- 无任何采样或外部音频输入；写出的 `audio/soundtrack.wav` 与元数据均由脚本重建。
+
+### 离线工具链
+
+```text
+render/synth_audio.py     NumPy 合成 → audio/soundtrack.wav + soundtrack_meta.json
+render/render_frames.py   Playwright + Headless Chrome → frames/f_0001…f_0133.png
+render/qa.py              规格、颜色、亮度分布、几何轴比、边角、SSIM、帧差、响度
+render/test_player.py     交互页冒烟测试：播放/暂停/拖动/循环/声音/全屏/移动端溢出 + UI 截图
+build.ps1                 一条命令串起合成 → 抓帧 → ffmpeg 编码 → QA
+```
+
+`ffmpeg` 在构建流水线中把 PNG 序列 + WAV 封装为 H.264 High / AAC LC、`faststart` 的 MP4。也可只运行网页版，不执行任何离线导出。
+
+## 目录结构
 
 ```text
 galaxy-code-replica/
-├─ README.md                    本文件（项目主页）
-├─ build.ps1                    一键构建（-Reference / -DeliverablesDir / Skip 开关）
-├─ index.html                   交互页 + ?capture=1 逐帧模式
-├─ .gitignore / .gitattributes / .editorconfig
-├─ reference/README.md          原片放置说明（原片不提交）
+├─ README.md                      项目主页
+├─ LICENSE                        MIT License
+├─ index.html                     交互页面 + ?capture=1 抓帧模式
+├─ build.ps1                      构建入口（可选参数：-SkipAudio / -SkipRender / -SkipQA 等）
 ├─ src/
-│  ├─ galaxy.js                 WebGL2 渲染器与全部 GLSL
-│  ├─ catalogue.js              种子星表（291,400 颗）
-│  └─ style.css
+│  ├─ catalogue.js                种子星表：291,400 颗星、14 个星群、色板、角速度
+│  ├─ galaxy.js                   WebGL2 渲染器、GLSL、播放器、抓帧 API、look 参数
+│  └─ style.css                   页面布局、HUD 与响应式样式
 ├─ render/
-│  ├─ render_frames.py          Chrome/WebGL2 逐帧抓图
-│  ├─ synth_audio.py            纯合成音轨
-│  ├─ qa.py                     QA 指标
-│  ├─ make_comparison.py        对比素材
-│  ├─ test_player.py            交互页自测与 UI 截图
-│  └─ requirements.txt          固定版本依赖
-├─ audio/                       soundtrack.wav + soundtrack_meta.json（已提交）
-├─ output/                      星际双规_代码复刻.mp4（已提交）
-├─ docs/                        comparison.jpg、QA、UI 截图、ITERATIONS.md
-├─ frames/                      133 张 WebGL 帧（重建产物，已忽略）
-└─ preview_frames/ , work*/     本地实验目录（已忽略）
+│  ├─ render_frames.py            无头 Chrome 逐帧抓图
+│  ├─ synth_audio.py              NumPy 音频合成
+│  ├─ test_player.py              交互页自动化测试
+│  ├─ qa.py                       指标统计与质量报告
+│  └─ requirements.txt            固定版本的 Python 依赖
+├─ audio/                         soundtrack.wav + soundtrack_meta.json
+├─ output/                        离线导出结果
+├─ docs/
+│  ├─ architecture.svg / .png     技术架构图
+│  ├─ preview.jpg                 渲染画面
+│  ├─ detail.jpg                  星点与旋臂细节（3×）
+│  ├─ desktop_ui.png / mobile_ui.png / desktop_clean.png
+│  ├─ player_test.json            交互页测试记录
+│  └─ qa_report.*                 构建产物的质量记录
+└─ frames/                        WebGL 抓帧输出（可重新生成，不提交）
 ```
 
-## 许可与素材
+## 本地运行与开发
 
-- 原片《星际双规》为用户提供的参考素材，**不包含、也不再分发于本仓库**；`reference/` 只含放置说明。
-- 画面与声音生成代码是本任务的原创实现；运行时零外部图片/音频素材、零 CDN、零贴图。
-- 对比图标签使用系统 CJK 字体（Windows 自带 Microsoft YaHei；macOS/Linux 会尝试 PingFang/Noto CJK，也可用 `GALAXY_FONT` 指定字体文件）。
-- 仓库目前**未附开源许可证**。若计划公开仓库并允许他人复用代码，请明确许可（例如 MIT 或 Apache-2.0）后再添加 `LICENSE`。
+**环境**：Windows 10/11 + PowerShell、Python 3.10+（测试环境 CPython 3.14）、Google Chrome；离线构建另需 `ffmpeg` / `ffprobe`。
+
+```powershell
+# 1. 交互网页版：零依赖，任意静态服务器即可
+python -m http.server 8080 --bind 127.0.0.1
+# 浏览器打开 http://127.0.0.1:8080/
+
+# 2. 离线工具链依赖（固定版本，见 render/requirements.txt）
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r render\requirements.txt
+
+# 3. 单独运行工具
+python render\synth_audio.py                                  # 重新合成音轨
+python render\render_frames.py --out-dir frames --prefix f_   # 逐帧抓图
+python render\test_player.py                                  # 播放器冒烟测试 + UI 截图
+
+# 4. 一键流水线（有完整环境时）
+.\build.ps1
+```
+
+- 浏览器路径：优先 `CHROME_PATH` 环境变量；否则自动搜索系统 Chrome；找不到时回退到 Playwright Chromium（`python -m playwright install chromium`）。
+- 抓帧预览：`python render\render_frames.py --indices 0,33,66,99,132 --out-dir preview_frames --prefix p_`。
+- 参数实验：`render_frames.py --look look.json` 可在不改源码的情况下覆盖 `GalaxyRenderer.look`。
+- 离线导出结果默认位于 `output/`。
+
+## 性能与质量记录
+
+| 项目 | 数值 / 说明 |
+|---|---|
+| Canvas 输出 | 800 × 600，sRGB 8-bit |
+| 时间轴 | 20 fps，133 帧 → 6.65 s 画面；音轨 6.687 s |
+| 星点规模 | 291,400 颗，单次 `POINTS` draw call |
+| 顶点数据 | 13 float/星，约 15.2 MB 静态 VBO |
+| 中间缓冲 | HDR `RGBA16F` 1600×1200（2× SSAA）；400×300 / 200×150 两级 bloom |
+| WebGL2 特性 | 浮点颜色缓冲（缺省回退 RGBA8）、线性滤波、可分离 blur、全屏三角形 |
+| 离线验证 | 133 帧逐帧抓取；Headless Chrome SwiftShader WebGL2 下通过 |
+| 交互测试 | 播放/暂停、拖动、循环、声音、全屏、键盘、移动端无横向溢出（`docs/player_test.json`） |
+| 音轨 | 44.1 kHz / 双声道 / 6.687 s；RMS −42.11 dBFS，峰值 −18.42 dBFS |
+| 依赖 | 运行时零依赖；离线工具见 `render/requirements.txt` |
+| 最近成片规格 | H.264 High + AAC LC，MP4 `faststart`，约 7.2 MB |
+
+**设计取舍**
+
+- 选择 **CPU 生成星表 + GPU 单次绘制**：保留灵活的分群/分布，同时把运行时开销集中在一个 draw call；星表只在启动时生成一次。
+- 选择 **2× 超采样 + HDR**：先在高分辨率累积亮星、核光与臂光，再下采样到 800×600；确保接近白色的核心不因 8-bit 加法而过早截断。
+- 点精灵使用**紧核 + 小 halo** 而非大眼睛/柔边，让锐星从细星尘中“跳出来”；不同 `kind` 走同一个 shader，仅由 `vStyle` 切换核形。
+- HAZE 采用**解析全屏光照**，而非贴图或预渲染：参数可直接在源码调节，光照对任意分辨率和超采样倍率都稳定。
+- 后期采用**多尺度 bloom + 轻量柔焦/雾**，把连续辉光控制在较低权重，避免把旋臂糊成一条均匀亮带。
+- 运行时与离线抓帧共享同一条着色路径（同一 `renderAt(t, frameIndex)`），因此截图、浏览器实时画面和导出的成片结构一致。
+
+## 浏览器兼容与已知限制
+
+- 需要 **WebGL2**。不支持时页面显示降级提示，不会静默白屏。
+- 可选浮点渲染目标：没有 `EXT_color_buffer_float` 时自动退回 `RGBA8`，此时 HDR 累加与 bloom 的动态范围会降低。
+- 离线抓帧依赖 Chrome/Chromium；SwiftShader 仅用于无 GPU 环境，速度较慢但结果可复现。
+- 极暗背景下细星的色阶有限，已使用抖动降低色带；高 DPI 屏上画布由 CSS 缩放而非重渲染到原生像素。
+
+## 许可
+
+[MIT License](LICENSE) © 2026 nofear204
+
+运行时零第三方依赖、零外部图片或音频素材；星表、着色器、界面与合成音轨均在本仓库中定义。

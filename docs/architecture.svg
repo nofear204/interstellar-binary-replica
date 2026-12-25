@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900" role="img" aria-label="星际双规技术架构图">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b0716"/>
+      <stop offset="0.55" stop-color="#090713"/>
+      <stop offset="1" stop-color="#07050f"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="0.19" cy="0.22" r="0.5">
+      <stop offset="0" stop-color="#7d55ff" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#7d55ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="0.84" cy="0.82" r="0.55">
+      <stop offset="0" stop-color="#3d68ff" stop-opacity="0.13"/>
+      <stop offset="1" stop-color="#3d68ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#17112e"/>
+      <stop offset="1" stop-color="#110d22"/>
+    </linearGradient>
+    <linearGradient id="accentA" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b69cff"/>
+      <stop offset="1" stop-color="#8a65ff"/>
+    </linearGradient>
+    <linearGradient id="accentB" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#9db9ff"/>
+      <stop offset="1" stop-color="#6e84ff"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8d7abf"/>
+    </marker>
+    <style>
+      text { font-family: 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif; }
+      .kicker { font-size: 12px; letter-spacing: 2.4px; fill: #9382ba; font-weight: 700; }
+      .card-title { font-size: 21px; fill: #f3ecff; font-weight: 700; }
+      .card-file { font-family: Consolas, 'SFMono-Regular', Menlo, monospace; font-size: 12.5px; fill: #988bbd; }
+      .body { font-size: 14px; fill: #c1b4df; }
+      .mono { font-family: Consolas, 'SFMono-Regular', Menlo, monospace; font-size: 13px; fill: #b9a8e6; }
+      .dim { fill: #8779a8; }
+      .small { font-size: 12px; fill: #8779a8; }
+    </style>
+  </defs>
+
+  <rect width="1400" height="900" rx="26" fill="url(#bg)"/>
+  <rect width="1400" height="900" rx="26" fill="url(#glowA)"/>
+  <rect width="1400" height="900" rx="26" fill="url(#glowB)"/>
+  <rect x="1" y="1" width="1398" height="898" rx="25" fill="none" stroke="#2a2046" stroke-width="2"/>
+
+  <text x="56" y="52" class="kicker">INTERSTELLAR BINARY</text>
+  <text x="56" y="90" font-size="32" font-weight="700" fill="#f6f0ff">星际双规 · 程序化星系引擎</text>
+  <text x="56" y="118" font-size="15" fill="#a698c8">技术架构 / Technical Architecture</text>
+  <text x="1344" y="54" text-anchor="end" class="kicker" fill="#b49cff">WEBGL2 · GLSL ES 3.00 · ZERO ASSETS</text>
+  <line x1="56" y1="136" x2="1344" y2="136" stroke="#2e244e"/>
+
+  <!-- Row 1: four layers -->
+  <!-- 01 Catalogue -->
+  <rect x="56" y="158" width="300" height="244" rx="18" fill="url(#card)" stroke="#302552" stroke-width="1.5"/>
+  <rect x="56" y="158" width="7" height="244" rx="3.5" fill="url(#accentA)"/>
+  <text x="82" y="190" class="kicker">01 / DATA LAYER</text>
+  <text x="82" y="222" class="card-title">种子星表</text>
+  <text x="82" y="246" class="card-file">src/catalogue.js</text>
+  <text x="82" y="280" class="body">· mulberry32 固定种子</text>
+  <text x="82" y="304" class="body">· 291,400 颗星 / 14 个星群</text>
+  <text x="82" y="328" class="body">· 13 float 每星 · 四组顶点属性</text>
+  <text x="82" y="352" class="body">· 半径 / 臂相位 / 重尾亮度分布</text>
+  <text x="82" y="376" class="body">· Float32Array → 静态 VBO</text>
+
+  <!-- arrow 1 -->
+  <line x1="360" y1="280" x2="377" y2="280" stroke="#8d7abf" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- 02 GPU Star pass -->
+  <rect x="386" y="158" width="300" height="244" rx="18" fill="url(#card)" stroke="#302552" stroke-width="1.5"/>
+  <rect x="386" y="158" width="7" height="244" rx="3.5" fill="url(#accentA)"/>
+  <text x="412" y="190" class="kicker">02 / GPU STAR PASS</text>
+  <text x="412" y="222" class="card-title">星点着色</text>
+  <text x="412" y="246" class="card-file">src/galaxy.js · STAR_VS / STAR_FS</text>
+  <text x="412" y="280" class="body">· gl.POINTS · 加法混合 · 1 次 draw</text>
+  <text x="412" y="304" class="body">· 逆时针差速 4.75 → 1.52 °/s</text>
+  <text x="412" y="328" class="body">· 双正弦闪烁 + 逐帧哈希晶闪</text>
+  <text x="412" y="352" class="body">· 双重核形：硬核 + 小 halo</text>
+  <text x="412" y="376" class="body">· RGBA16F HDR 场景缓冲</text>
+
+  <line x1="690" y1="280" x2="707" y2="280" stroke="#8d7abf" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- 03 HAZE -->
+  <rect x="716" y="158" width="300" height="244" rx="18" fill="url(#card)" stroke="#302552" stroke-width="1.5"/>
+  <rect x="716" y="158" width="7" height="244" rx="3.5" fill="url(#accentB)"/>
+  <text x="742" y="190" class="kicker">03 / ANALYTIC LIGHT</text>
+  <text x="742" y="222" class="card-title">HAZE 程序化光照</text>
+  <text x="742" y="246" class="card-file">src/galaxy.js · HAZE_FS</text>
+  <text x="742" y="280" class="body">· 每像素椭圆盘面坐标</text>
+  <text x="742" y="304" class="body">· 紧致核 + 宽核球 + 指数盘</text>
+  <text x="742" y="328" class="body">· 双对数臂带 + knot 扰动</text>
+  <text x="742" y="352" class="body">· 大半径 wisp 光晕</text>
+  <text x="742" y="376" class="body">· 解析积分叠加到 HDR 场景</text>
+
+  <line x1="1020" y1="280" x2="1037" y2="280" stroke="#8d7abf" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- 04 Post -->
+  <rect x="1046" y="158" width="298" height="244" rx="18" fill="url(#card)" stroke="#302552" stroke-width="1.5"/>
+  <rect x="1046" y="158" width="7" height="244" rx="3.5" fill="url(#accentB)"/>
+  <text x="1072" y="190" class="kicker">04 / OPTICAL STACK</text>
+  <text x="1072" y="222" class="card-title">后期与合成</text>
+  <text x="1072" y="246" class="card-file">soft-focus → bloom → composite</text>
+  <text x="1072" y="280" class="body">· 全分辨率柔焦层</text>
+  <text x="1072" y="304" class="body">· 两级 bloom：400×300 / 200×150</text>
+  <text x="1072" y="328" class="body">· filmic 肩部 + 曝光 / 饱和度</text>
+  <text x="1072" y="352" class="body">· 色彩平衡 · S 曲线 · 抖动</text>
+  <text x="1072" y="376" class="body">· 暗紫雾由程序生成</text>
+
+  <!-- Row 2: player + capture/audio -->
+  <rect x="56" y="430" width="624" height="178" rx="18" fill="url(#card)" stroke="#302552" stroke-width="1.5"/>
+  <text x="82" y="462" class="kicker">05 / RUNTIME &amp; INTERACTION</text>
+  <text x="82" y="495" class="card-title">实时播放器</text>
+  <text x="82" y="520" class="card-file">src/galaxy.js (initPlayer) · index.html · src/style.css</text>
+  <text x="82" y="552" class="body">· Canvas 800×600 · requestAnimationFrame 主循环 · 可暂停 / 拖动 / 循环</text>
+  <text x="82" y="576" class="body">· HTMLAudioElement 同步音轨 · 全屏 · 快捷键 / 触摸</text>
+  <text x="82" y="598" class="small">状态机：t, playing, looping, soundOn, frameIndex → 渲染 &amp; UI 更新</text>
+
+  <rect x="718" y="430" width="626" height="178" rx="18" fill="url(#card)" stroke="#302552" stroke-width="1.5"/>
+  <text x="744" y="462" class="kicker">06 / OFFLINE PIPELINE</text>
+  <text x="744" y="495" class="card-title">确定性抓帧与音频工具链</text>
+  <text x="744" y="520" class="card-file">render/*.py · build.ps1</text>
+  <text x="744" y="552" class="body">· ?capture=1 → renderFrame(i) → toDataURL() → PNG × 133</text>
+  <text x="744" y="576" class="body">· Playwright + Headless Chrome（SwiftShader WebGL2）</text>
+  <text x="744" y="598" class="small">· NumPy 合成 44.1 kHz 双声道 WAV · ffmpeg 封装 H.264 / AAC</text>
+
+  <!-- Row 3: dataflow -->
+  <rect x="56" y="640" width="1288" height="164" rx="18" fill="#0e0b1b" stroke="#2a2145" stroke-width="1.5"/>
+  <text x="82" y="676" class="kicker">RENDER DATAFLOW</text>
+  <text x="1316" y="676" text-anchor="end" class="kicker" fill="#8f7eb7">FIXED TIMESTEP · DETERMINISTIC</text>
+
+  <!-- 5 nodes -->
+  <rect x="82" y="698" width="208" height="78" rx="12" fill="#17112c" stroke="#3a2c63"/>
+  <text x="100" y="727" font-size="15" font-weight="700" fill="#eee4ff">Seeded Catalogue</text>
+  <text x="100" y="750" class="mono">291,400 × 13f · CPU</text>
+  <text x="100" y="767" class="small">radius / angle / light / drift</text>
+  <line x1="292" y1="737" x2="323" y2="737" stroke="#8d7abf" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="328" y="698" width="208" height="78" rx="12" fill="#17112c" stroke="#3a2c63"/>
+  <text x="346" y="727" font-size="15" font-weight="700" fill="#eee4ff">Point-Sprite Pass</text>
+  <text x="346" y="750" class="mono">RGBA16F · 1600×1200</text>
+  <text x="346" y="767" class="small">2× SSAA · additive · 1 draw</text>
+  <line x1="538" y1="737" x2="569" y2="737" stroke="#8d7abf" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="574" y="698" width="208" height="78" rx="12" fill="#17112c" stroke="#3a2c63"/>
+  <text x="592" y="727" font-size="15" font-weight="700" fill="#eee4ff">HAZE Lighting</text>
+  <text x="592" y="750" class="mono">fullscreen analytic</text>
+  <text x="592" y="767" class="small">per-pixel galaxy coordinates</text>
+  <line x1="784" y1="737" x2="815" y2="737" stroke="#8d7abf" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="820" y="698" width="208" height="78" rx="12" fill="#17112c" stroke="#3a2c63"/>
+  <text x="838" y="727" font-size="15" font-weight="700" fill="#eee4ff">Bloom &amp; Composite</text>
+  <text x="838" y="750" class="mono">soft / bloom / filmic</text>
+  <text x="838" y="767" class="small">exposure · grade · mist</text>
+  <line x1="1030" y1="737" x2="1061" y2="737" stroke="#8d7abf" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="1066" y="698" width="252" height="78" rx="12" fill="#1b1335" stroke="#7c60d9"/>
+  <text x="1084" y="727" font-size="15" font-weight="700" fill="#f3eaff">Canvas 800 × 600</text>
+  <text x="1084" y="750" class="mono">sRGB 8-bit · 20 fps</text>
+  <text x="1084" y="767" class="small">133 frames · 6.65 s visual</text>
+
+  <text x="56" y="852" class="small">TOOLCHAIN  Python 3.14 · NumPy · SciPy · Pillow · Playwright · OpenCV · ffmpeg（可选封装）</text>
+  <text x="56" y="874" class="small">文件说明：src/ 为前端运行时；render/ 为离线抓帧、音频合成、QA、浏览器测试与导出工具；build.ps1 串起完整流水线。</text>
+</svg>
